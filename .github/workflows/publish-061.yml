@@ -1,0 +1,43 @@
+name: Publish BLWYT 0.6.1 beta
+on:
+  push:
+    branches: [release/v0.6.1-beta]
+    paths: [.github/workflows/publish-061.yml]
+permissions:
+  contents: write
+concurrency: blwyt-061-beta
+jobs:
+  publish:
+    if: github.repository == 'Blue-06-error/BLWYT' && github.actor == 'Blue-06-error'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check source tag and release files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q
+          git remote add origin https://github.com/Blue-06-error/BLWYT.git
+          test "$(git ls-remote origin refs/tags/v0.6.1-beta | cut -f1)" = 8460b63bfb38dd04e69efc4a7dccfda4b224a4a8
+          git fetch --depth=1 origin "$GITHUB_SHA"
+          git archive FETCH_HEAD dist | tar -x
+          cd dist
+          echo '62d4cdd019da950da0e0dcef17e707c715bc692a906239382eadc4e1b0b163eb  RELEASE.md' | sha256sum -c -
+          echo 'f23e8b23200d4cbd2849f9324a385b02ccac1296a878d1bc5c8953df71169d7c  SHA256SUMS.txt' | sha256sum -c -
+          tr -d '\r' < SHA256SUMS.txt | sha256sum -c -
+      - name: Verify uploaded files before publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: Blue-06-error/BLWYT
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist
+          tag=v0.6.1-beta
+          gh release create "$tag" --verify-tag --draft --prerelease --title 'BLWYT 0.6.1 Beta' --notes-file RELEASE.md BLWYT-0.6.1-arm64.apk BLWYT-0.6.1.aab BLWYT-0.6.1-source.zip SHA256SUMS.txt
+          gh release download "$tag" --dir verified
+          cmp SHA256SUMS.txt verified/SHA256SUMS.txt
+          cd verified
+          tr -d '\r' < SHA256SUMS.txt | sha256sum -c -
+          gh release edit "$tag" --draft=false --prerelease
+          gh release view "$tag" --json url,isPrerelease,isDraft,assets
