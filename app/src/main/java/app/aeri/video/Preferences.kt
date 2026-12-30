@@ -55,7 +55,7 @@ import coil.imageLoader
                         s.launch{if(connect(email,web))s.accountChanged()}
                     }
                     if(webId.isNotBlank())Line("Sign in with Google","View subscriptions, playlists and liked videos"){login(web=true)}
-                    if(webId.isBlank()||issue.isNotBlank())Line("Connect YouTube account","Choose a Google account on this phone and allow read access"){login()}
+                    if(webId.isBlank()||issue.isNotBlank())Line(if(webId.isBlank())"Sign in with Google" else "Connect YouTube account","Allow read-only access to your channel, subscriptions, playlists and likes"){login()}
                     users.forEach{email->if(active!=email)Line(email,"Switch account"){login(email)}}
                 }
                 if(BuildConfig.WEB_CLIENT_ID.isBlank()||issue.isNotBlank()||webId!=BuildConfig.WEB_CLIENT_ID)AccountSetup(s)

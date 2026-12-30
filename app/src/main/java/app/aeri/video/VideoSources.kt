@@ -15,7 +15,7 @@ import androidx.media3.exoplayer.source.MergingMediaSource
 
 // Keep signed media URLs out of diagnostic strings.
 internal class VideoSource(val url:String,val mime:String?=null,val audio:String?=null,
-                           val picture:DashManifest?=null,val sound:DashManifest?=null){
+                           val picture:DashManifest?=null,val sound:DashManifest?=null,val height:Int=0){
     val label get()=when{
         picture!=null->"DASH pair"
         audio!=null->"MP4 pair"
@@ -40,7 +40,8 @@ internal class VideoSource(val url:String,val mime:String?=null,val audio:String
 // Run on the resolver worker. Malformed or incomplete indexes must not remove
 // the original progressive tracks from the fallback list.
 internal fun videoSources(movie:Tube.Movie):List<VideoSource>{
-    val direct=movie.urls.map{VideoSource(it,movie.types[it],movie.audio[it])}
+    val direct=movie.urls.map{VideoSource(it,movie.types[it],movie.audio[it],height=movie.heights[it]?:0)}
+        .sortedBy{it.height>1080}
     if(movie.live)return direct
     val parsed=movie.manifests.mapValues{(url,xml)->
         try{
@@ -52,11 +53,19 @@ internal fun videoSources(movie:Tube.Movie):List<VideoSource>{
         val audio=entry.audio?:return@mapNotNull null
         val picture=parsed[entry.url]?:return@mapNotNull null
         val sound=parsed[audio]?:return@mapNotNull null
-        VideoSource(entry.url,entry.mime,audio,picture,sound)
+        VideoSource(entry.url,entry.mime,audio,picture,sound,entry.height)
     }
     // A combined stream can carry a default dub. Keep the explicitly paired
     // soundtrack ahead of automatic playlist selection on multilingual videos.
     if(movie.language.isNotEmpty()&&movie.audio.isNotEmpty())
         return pairs+direct.filter{it.audio!=null}+direct.filter{it.audio==null}
     return pairs.take(1)+direct.filter{it.audio==null}+pairs.drop(1)+direct.filter{it.audio!=null}
+}
+
+internal fun List<VideoSource>.forQuality(height:Int,safe:Boolean):List<VideoSource>{
+    // Keep unknown-height adaptive playlists. Media3 applies its own constraints there.
+    val allowed=filter{!safe||it.height<=720}
+    val automatic=allowed.filter{it.height<=1080}
+    val preferred=allowed.filter{height>0&&it.height==height}.sortedBy{it.audio==null}
+    return (preferred+automatic).distinct().ifEmpty{allowed}
 }

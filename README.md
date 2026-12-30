@@ -1,12 +1,14 @@
 # BLWYT for Android
 
-**[Download the 0.6.1 beta](https://github.com/Blue-06-error/BLWYT/releases/tag/v0.6.1-beta)** · [Build from source](BUILD.md) · [Report an issue](https://github.com/Blue-06-error/BLWYT/issues)
+**[Download the 0.6.2 beta](https://github.com/Blue-06-error/BLWYT/releases/tag/v0.6.2-beta)** · [Website](https://blue-06-error.github.io/BLWYT/) · [Privacy policy](https://blue-06-error.github.io/BLWYT/privacy.html) · [Build from source](BUILD.md) · [Report an issue](https://github.com/Blue-06-error/BLWYT/issues)
 
 BLWYT is an independent Android video client built with Kotlin, Compose, Media3 and Rust. Browse public videos, choose an audio track, switch themes and build a local library. The tablet layout adapts to the width of the window.
 
-For Android 8 or later on ARM64, install **BLWYT-0.6.1-arm64.apk**. Use guest mode to get started. Google sign-in is not configured for the general public. Some videos, including some made for kids, may be unavailable.
+For Android 8 or later on ARM64, install **BLWYT-0.6.2-arm64.apk**. Use guest mode to get started. Google sign-in is not configured for the general public. Some videos, including some made for kids, may be unavailable.
 
 ## Playback
+
+Choose a resolution under **Playback → Quality**. Available options depend on the video and your device.
 
 Tap the video, then **Audio** beside the full-screen button. The two-letter code shows the selected language when available. Choose **Original audio** to return to the creator’s soundtrack. Switching between paired audio tracks reuses the current video’s in-memory metadata and seeks to the current position. Language availability varies by video.
 
