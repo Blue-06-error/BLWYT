@@ -83,6 +83,28 @@ internal class Playback private constructor(val context:Context):Player.Listener
     private var clock:Job?=null
     private var source=0
     private var options=listOf<VideoSource>()
+    private var available=listOf<VideoSource>()
+    var qualities by mutableStateOf(emptyList<Int>())
+    var quality by mutableStateOf(0)
+    private fun configureSources(all:List<VideoSource>,height:Int=quality){
+        available=all
+        val paired=all.filter{it.audio!=null}
+        qualities=paired.ifEmpty{all}.map{it.height}.filter{it>0&&(!safePlayer||it<=720)}.distinct().sortedDescending()
+        quality=height.takeIf{it in qualities}?:0
+        options=all.forQuality(quality,safePlayer)
+        source=0
+    }
+    fun changeQuality(height:Int){
+        if(available.isEmpty()||height!=0&&height !in qualities)return
+        val playing=player.playWhenReady
+        resumeAt=player.currentPosition.coerceAtLeast(0)
+        configureSources(available,height)
+        error="";failures.clear()
+        audioOnly=false
+        player.trackSelectionParameters=player.trackSelectionParameters.buildUpon()
+            .clearOverridesOfType(C.TRACK_TYPE_VIDEO).setTrackTypeDisabled(C.TRACK_TYPE_VIDEO,false).build()
+        try{load(playing)}catch(e:Exception){error=diagnose("Quality switch",e);status=""}
+    }
     private var elapsed=0L
     private var last=0L
     private var started=false
@@ -126,8 +148,7 @@ internal class Playback private constructor(val context:Context):Player.Listener
             selectedLanguage=newMovie.language
             originalAudio=newMovie.original
             movie=newMovie
-            options=newOptions
-            source=0
+            configureSources(newOptions)
             error="";failures.clear()
             try{applyLanguage();load(play)}
             catch(e:Exception){error=diagnose("Audio switch",e);status=""}
@@ -178,7 +199,7 @@ internal class Playback private constructor(val context:Context):Player.Listener
                     }
                     title=result.title?.takeIf{it.isNotBlank()}?:title
                     artist=result.channel?.takeIf{it.isNotBlank()}?:artist
-                    options=choices
+                    configureSources(choices)
                     movie=result
                     originalLanguage=result.originalLanguage
                     audioLanguages=result.availableLanguages.toList()
@@ -208,7 +229,7 @@ internal class Playback private constructor(val context:Context):Player.Listener
             try{
                 player.setMediaSource(option.build(context,metadata,!safePlayer),resumeAt)
                 player.prepare()
-                if(play&&(foreground||api.prefs.getBoolean("background",false)))player.play()
+                player.playWhenReady=play&&(foreground||api.prefs.getBoolean("background",false))
                 return
             }catch(e:Exception){
                 failures.add(diagnose(option.label,e))
@@ -255,17 +276,20 @@ internal class Playback private constructor(val context:Context):Player.Listener
         resumeAt=position.coerceAtLeast(0)
         val current=item
         val failed=player
+        val failedOptions=options
+        val playing=player.playWhenReady
         scope.launch{
             // Finish dispatching the old player's callbacks before releasing it.
             yield()
-            if(item!==current||player!==failed||options.isEmpty())return@launch
+            if(item!==current||player!==failed||options!==failedOptions||options.isEmpty())return@launch
             try{
                 if(!safePlayer&&needsSafePlayer(e.errorCode)){
                     switchToSafePlayer()
-                    source=0
+                    if(available.isNotEmpty())configureSources(available)
                 }else if(source+1<options.size)source++
                 else{status="";error=detail;return@launch}
-                load()
+                if(options.getOrNull(source)?.height!=quality)quality=0
+                load(playing)
             }catch(failure:Exception){error=diagnose("Fallback",failure);status=""}
         }
     }
@@ -320,6 +344,7 @@ internal class Playback private constructor(val context:Context):Player.Listener
         a=-1;b=-1;source=0;duration=0;position=0;resumeAt=0;elapsed=0;started=false
         failures.clear()
         selectedLanguage="";originalAudio=false;audioLanguages=emptyList()
+        available=emptyList();qualities=emptyList();quality=0
         segments=JSONArray();options=emptyList();error="";status="";related=null;lyricLines=JSONArray();offset=0
     }
     fun release(){end();scope.cancel();player.release();shared=null}

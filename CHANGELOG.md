@@ -1,5 +1,11 @@
 # Changes
 
+## 0.6.2 · Video quality
+
+- Choose available resolutions in Playback → Quality. Automatic selection prefers up to 1080p for paired video and audio. Higher resolutions require a compatible stream and decoder.
+- Keep playback position, pause state and soundtrack when changing resolution. Compatibility mode still targets a maximum of 720p.
+- Use Sign in with Google from Account on the GitHub build. Access depends on the Google project's audience and consent settings.
+
 ## 0.6.1 · Audio selection
 
 - Show the selected language code and the name of the original language when supplied by YouTube.

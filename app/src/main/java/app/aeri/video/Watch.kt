@@ -295,6 +295,20 @@ private fun time(ms:Long)=if(ms>=3600000)String.format(Locale.US,"%d:%02d:%02d",
                 }
                 Heading("Player tracks")
             }
+            if(kind==C.TRACK_TYPE_VIDEO&&p.qualities.isNotEmpty()){
+                val current=p.tracks.groups.filter{it.type==kind}.firstNotNullOfOrNull{group->
+                    (0 until group.length).firstOrNull{group.isTrackSelected(it)}?.let{group.getTrackFormat(it).height}
+                }
+                if(p.safePlayer)Text("Compatibility mode limits quality to 720p.")
+                Line("Automatic",if(p.quality==0)"Selected" else ""){p.changeQuality(0);s.dialog=""}
+                p.qualities.forEach{height->
+                    Line("${height}p",when(height){current->"Playing";p.quality->"Selected";else->""}){
+                        p.changeQuality(height);s.dialog=""
+                    }
+                }
+                if(p.tracks.groups.none{it.type==kind&&it.length>1})return
+                Heading("Adaptive stream")
+            }
             Line("Automatic"){select(null)}
             if(kind==C.TRACK_TYPE_TEXT)Line("Off"){select(null,true)}
             val groups=p.tracks.groups.filter{it.type==kind}

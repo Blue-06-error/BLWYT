@@ -15,6 +15,25 @@ import org.robolectric.annotation.Config;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk=35)
 public class LiveStreamTest {
+    @Test public void manualResolutionAndCompatibility(){
+        var movie=new Tube.Movie();
+        for(int h:new int[]{2160,1080,720,480,360}){
+            String url="https://example.invalid/"+h;
+            movie.add(url,"video/mp4");
+            movie.heights.put(url,h);
+            movie.audio.put(url,"https://example.invalid/hi");
+        }
+        var all=VideoSourcesKt.videoSources(movie);
+        Assert.assertEquals(1080,VideoSourcesKt.forQuality(all,0,false).get(0).getHeight());
+        for(int h:new int[]{2160,1080,720,480,360}){
+            var selected=VideoSourcesKt.forQuality(all,h,false).get(0);
+            Assert.assertEquals(h,selected.getHeight());
+            Assert.assertEquals("https://example.invalid/hi",selected.getAudio());
+        }
+        var safe=VideoSourcesKt.forQuality(all,2160,true);
+        Assert.assertEquals(720,safe.get(0).getHeight());
+        for(var s:safe)Assert.assertTrue(s.getHeight()<=720);
+    }
     @Test public void originalAfterDubs()throws Exception{
         Assume.assumeTrue("1".equals(System.getenv("AERI_LIVE_TEST")));
         var english=Tube.resolve("565uU9YEP18");
@@ -24,6 +43,7 @@ public class LiveStreamTest {
         var dub=english.withLanguage("ja");
         Assert.assertNotNull(dub);
         Assert.assertEquals("ja",dub.language);
+        Assert.assertEquals(english.heights,dub.heights);
         Assert.assertFalse(dub.original);
         Assert.assertFalse(english.audio.equals(dub.audio));
         var back=dub.withLanguage(dub.originalLanguage);
@@ -74,6 +94,12 @@ public class LiveStreamTest {
             var movie=Tube.resolve("aqz-KE-bpKQ");
             stage="parse "+movie.manifests.size()+" manifests";
             var choices=VideoSourcesKt.videoSources(movie);
+            var levels=new java.util.TreeSet<Integer>();
+            for(var choice:choices)if(choice.getAudio()!=null)levels.add(choice.getHeight());
+            System.out.println("Paired video heights "+levels);
+            Assert.assertTrue("Expected HD stream above 720p",levels.contains(1080));
+            Assert.assertTrue("Expected smaller resolution",levels.first()<720);
+            Assert.assertEquals(1080,VideoSourcesKt.forQuality(choices,1080,false).get(0).getHeight());
             var pair=choices.get(0);
             Assert.assertEquals("DASH pair",pair.getLabel());
             stage="merge";

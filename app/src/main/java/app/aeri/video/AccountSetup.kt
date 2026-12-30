@@ -32,7 +32,7 @@ internal fun fingerprint(context:Context):String{
 }
 @Composable internal fun AccountSetup(s:Studio){
     var expanded by remember{mutableStateOf(false)}
-    Line("Account setup",if(expanded)"Hide instructions" else "Google Cloud registration and client ID"){expanded=!expanded}
+    Line("Developer settings",if(expanded)"Hide instructions" else "Optional Google Cloud configuration for custom builds"){expanded=!expanded}
     if(!expanded)return
     val host=s.host
     fun copy(value:String){

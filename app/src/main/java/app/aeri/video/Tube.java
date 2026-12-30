@@ -63,6 +63,7 @@ final class Tube extends Downloader {
         final Map<String,String> types=new HashMap<>();
         final Map<String,String> audio=new HashMap<>();
         final Map<String,String> manifests=new HashMap<>();
+        final Map<String,Integer> heights=new HashMap<>();
         boolean live;
         String language="";
         String originalLanguage="";
@@ -93,6 +94,7 @@ final class Tube extends Downloader {
             copy.availableLanguages.addAll(availableLanguages);
             copy.alternatives.putAll(alternatives);
             copy.urls.addAll(urls);copy.types.putAll(types);
+            copy.heights.putAll(heights);
             for(String url:audio.keySet()){
                 copy.audio.put(url,chosen.getContent());
                 if(manifests.containsKey(url))copy.manifests.put(url,manifests.get(url));
@@ -109,7 +111,8 @@ final class Tube extends Downloader {
             }catch(Exception | LinkageError ignored){ /* A progressive URL can still play. */ }
         }
         void pair(VideoStream video,AudioStream sound,long duration){
-            add(video.getContent(),"video/mp4");
+            add(video.getContent(),video.getFormat()==MediaFormat.WEBM?"video/webm":"video/mp4");
+            heights.put(video.getContent(),video.getHeight());
             audio.put(video.getContent(),sound.getContent());
             manifest(video,duration);
             manifest(sound,duration);
@@ -122,6 +125,12 @@ final class Tube extends Downloader {
         }
     }
 
+    private static int codecRank(VideoStream stream){
+        String codec=String.valueOf(stream.getCodec());
+        if(codec.startsWith("avc"))return 3;
+        if(codec.startsWith("vp9")||codec.startsWith("vp09"))return 2;
+        return 1;
+    }
     private static boolean direct(Stream stream){
         return stream.isUrl() && stream.getDeliveryMethod()==DeliveryMethod.PROGRESSIVE_HTTP
             && stream.getContent().startsWith("https://");
@@ -158,6 +167,7 @@ final class Tube extends Downloader {
                 if(direct(s) && !s.isVideoOnly()){
                     if(s.getFormat()==MediaFormat.MPEG_4)m.add(s.getContent(),"video/mp4");
                     if(s.getFormat()==MediaFormat.WEBM)m.add(s.getContent(),"video/webm");
+                    if(s.getHeight()>0)m.heights.put(s.getContent(),s.getHeight());
                 }
             }
         }catch(Exception | LinkageError ignored){}
@@ -177,15 +187,14 @@ final class Tube extends Downloader {
             if(audio!=null){
                 m.language=language(audio);
                 m.original=audio.getAudioTrackType()==AudioTrackType.ORIGINAL;
-                VideoStream best=null,small=null;
+                Map<Integer,VideoStream> levels=new TreeMap<>(Comparator.reverseOrder());
                 for(VideoStream v:extractor.getVideoOnlyStreams()){
-                    if(!direct(v)||v.getFormat()!=MediaFormat.MPEG_4||v.getHeight()<=0||v.getHeight()>720)continue;
-                    if(v.getCodec()!=null&&!v.getCodec().isEmpty()&&!v.getCodec().startsWith("avc"))continue;
-                    if(best==null||v.getHeight()>best.getHeight())best=v;
-                    if(v.getHeight()<=360&&(small==null||v.getHeight()>small.getHeight()))small=v;
+                    if(!direct(v)||v.getHeight()<=0)continue;
+                    if(v.getFormat()!=MediaFormat.MPEG_4&&v.getFormat()!=MediaFormat.WEBM)continue;
+                    VideoStream prior=levels.get(v.getHeight());
+                    if(prior==null||codecRank(v)>codecRank(prior))levels.put(v.getHeight(),v);
                 }
-                if(best!=null)m.pair(best,audio,duration);
-                if(small!=null&&small!=best)m.pair(small,audio,duration);
+                for(VideoStream v:levels.values())m.pair(v,audio,duration);
             }
         }catch(Exception | LinkageError e){if(m.urls.isEmpty())throw e;}
         if(m.urls.isEmpty())throw new IOException("No compatible video stream");
