@@ -4,7 +4,7 @@
 
 BLWYT is an independent Android video client built with Kotlin, Compose, Media3 and Rust. Browse public videos, choose an audio track, switch themes and build a local library. The tablet layout adapts to the width of the window.
 
-For Android 8 or later on ARM64, install **BLWYT-0.6.2-arm64.apk**. Use guest mode to get started. Google sign-in is not configured for the general public. Some videos, including some made for kids, may be unavailable.
+For Android 8 or later on ARM64, install **BLWYT-0.6.2-arm64.apk**. Use guest mode to get started. Google sign-in is in production with read-only YouTube access. Google verification is incomplete and a 100-user authorization cap applies. Some videos, including some made for kids, may be unavailable.
 
 ## Playback
 
