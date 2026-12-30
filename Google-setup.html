@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connect YouTube · BLWYT</title>
+<style>
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at top left,#31192a,transparent 55%),#100e14;color:#f6f3f7;font:17px/1.55 system-ui,sans-serif;margin:0}main{max-width:780px;margin:auto;padding:44px 22px}header{color:#ff9b9f;letter-spacing:.14em;font-weight:700;font-size:13px}h1{font-size:clamp(32px,6vw,54px);letter-spacing:-.045em;line-height:1.05;margin:20px 0}p{color:#d3cbd7;margin:.6em 0}section{margin:18px 0;padding:22px;background:#ffffff08;border:1px solid #ffffff1c;border-radius:22px}h2{font-size:20px;margin:0 0 9px}label{display:flex;align-items:center;gap:14px;cursor:pointer}input{width:22px;height:22px;accent-color:#ff8d99}a{color:#ffb5b8;text-underline-offset:3px}code{overflow-wrap:anywhere;font-size:.92em}article{background:#100e14;border-radius:12px;display:flex;gap:14px;padding:12px;align-items:center;justify-content:space-between}button{background:#ffb5b8;border:none;border-radius:20px;padding:8px 15px;color:#24131b;font-weight:700;cursor:pointer}strong{color:white}small{color:#d6c9d9}progress{width:100%;accent-color:#ff98a0;height:9px}
+</style>
+<main>
+<header>AERI VIDEO &nbsp; / &nbsp; ANDROID 0.4.1</header>
+<section><strong>Using the preconfigured test APK?</strong><p>Skip the setup below. Open Account → Sign in with Google and choose the invited Gmail account. YouTube access is read-only. The steps below are for a separate development project.</p></section>
+<h1>Connect your YouTube account</h1>
+<p>Use one Google Cloud project for all five steps. This checklist is local. Enter credentials only on Google's own screens.</p>
+<progress max="5" value="0" aria-label="Setup progress"></progress>
+<section><h2><label><input type="checkbox">1. Enable YouTube access</label></h2>
+<p><a href="https://console.cloud.google.com/projectcreate">Create a project</a> or select one you own. Open <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com">YouTube Data API v3</a> and click <strong>Enable</strong>.</p></section>
+<section><h2><label><input type="checkbox">2. Add yourself as a test user</label></h2>
+<p>Open <a href="https://console.cloud.google.com/auth/branding">Google Auth Platform</a>. Enter BLWYT and your contact email. For Gmail choose External. Under <a href="https://console.cloud.google.com/auth/audience">Audience</a> keep Testing and add your Gmail address under Test users.</p>
+<p>In <a href="https://console.cloud.google.com/auth/scopes">Data Access</a>, add <code>youtube.readonly</code> for reading your library. Add <code>youtube.force-ssl</code> if you plan to edit playlists, like, subscribe or post.</p></section>
+<section><h2><label><input type="checkbox">3. Register the signed Android app</label></h2>
+<p>In <a href="https://console.cloud.google.com/auth/clients">Clients</a>, select Create client → Android. Use these values for the signed 0.6.1 release APK.</p>
+<small>Package name</small><article><code>app.aeri.video</code><button>Copy</button></article>
+<small>SHA-1 certificate fingerprint</small><article><code>0C:D2:67:10:3D:D7:81:B4:4A:6A:8E:97:DA:0F:62:16:9D:09:DC:AB</code><button>Copy</button></article>
+<p>If you built your own APK, use the fingerprint shown in Account → Account setup on your phone.</p></section>
+<section><h2><label><input type="checkbox">4. Set up Sign in with Google</label></h2>
+<p>In <a href="https://console.cloud.google.com/auth/clients">Clients</a>, create a second client of type Web application. Leave origins and redirects blank. On your phone go to Account → Account setup → Set public Web client ID. Paste the Web ID ending in <code>.apps.googleusercontent.com</code>.</p>
+<p><strong>Keep the client secret private.</strong> The Android account picker can also request YouTube access without entering a Web ID.</p></section>
+<section><h2><label><input type="checkbox">5. Check your library</label></h2>
+<p>Open Account → Sign in with Google or Connect YouTube account. Choose the test email and review permissions. Check your channel and subscriptions. Google's personalized Home feed and Watch Later are unavailable through this API.</p></section>
+<p>For error 10, compare the installed SHA-1 and package. For blocked access, check the test email, API activation and scopes. See <a href="ACCOUNT_CAPABILITIES.md">account details</a>.</p>
+</main>
+<script>
+for(const a of document.links) {a.target="_blank";a.rel="noopener noreferrer"}
+for(const box of document.querySelectorAll("input"))box.onchange=()=>document.querySelector("progress").value=document.querySelectorAll("input:checked").length
+for(const b of document.querySelectorAll("button"))b.onclick=async()=>{
+ const code=b.previousElementSibling
+ try{await navigator.clipboard.writeText(code.textContent);b.textContent="Copied"}
+ catch{const r=document.createRange();r.selectNodeContents(code);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent="Press Ctrl+C"}
+ setTimeout(()=>b.textContent="Copy",3000)
+}
+</script></html>

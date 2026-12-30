@@ -1,0 +1,34 @@
+[package]
+name = "aeri-core"
+version = "0.3.0"
+edition = "2024"
+license = "GPL-3.0-only"
+publish = false
+
+[lib]
+name = "aeri_core"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+anyhow = "1"
+base64 = "0.22"
+csv = "1.4"
+jni = "0.21"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-webpki-roots","gzip","json","stream"] }
+rusqlite = { version = "0.37", default-features = false, features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tokio = { version = "1", features = ["rt-multi-thread","net","macros","time","sync"] }
+url = "2"
+time = { version = "0.3", features = ["parsing","formatting"] }
+unicode-normalization = "0.1"
+futures-util = { version="0.3", default-features=false, features=["std","sink"] }
+tokio-tungstenite = { version="0.28", default-features=false, features=["connect","rustls-tls-webpki-roots"] }
+
+[profile.release]
+lto = "thin"
+opt-level = "s"
+codegen-units = 1
+strip = "symbols"
+panic = "unwind"

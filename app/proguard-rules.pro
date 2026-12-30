@@ -1,0 +1,14 @@
+-keep class app.aeri.video.NativeCore { *; }
+-keep class org.mozilla.javascript.** { *; }
+-keep class org.mozilla.classfile.ClassFileWriter
+-dontwarn org.mozilla.javascript.tools.**
+-dontwarn jdk.dynalink.**
+-dontwarn javax.lang.model.**
+-dontwarn javax.annotation.**
+-dontwarn org.jetbrains.annotations.**
+# Rhino's optional JavaBean-to-JSON mapping is unused by Tube.
+-dontwarn java.beans.BeanDescriptor
+-dontwarn java.beans.BeanInfo
+-dontwarn java.beans.IntrospectionException
+-dontwarn java.beans.Introspector
+-dontwarn java.beans.PropertyDescriptor
