@@ -1,0 +1,15 @@
+# Security and privacy
+
+The 0.4.1 local build uses a public OAuth identifier and a Google test audience. No Web client secret is required. Only YouTube read access was declared. Write controls are hidden and authorization for writes is disabled. The Google account holder must still consent on the device. Protect the debug key and keep the APK private.
+
+In 0.4 the user may select an account with Android's system chooser or use Credential Manager with a configured public Web client ID. Both paths request YouTube consent from Google Play services. A successful YouTube profile request is required before persisting the new selection. A public OAuth client ID is an identifier and is stored in preferences. Use only your own registered project. The local Google-setup.html guide contains no credential fields. Switching to guest clears the selected identity and asks Credential Manager to clear provider state. Removing an identity also removes it from the encrypted list.
+
+Guest requests contact YouTube, YouTube Music and their media and image hosts directly. Opening Home fetches public channel feeds. Typing can send suggestions after 400 ms. Voice search launches an external speech recognizer. SponsorBlock is opt-in by category and receives a short hashed ID prefix. Community themes load only on request from themes.aerimusic.app. No custom analytics or ad SDK is added.
+
+Google authorization uses Credential Manager and Play services. The selected identity list is encrypted using Android Keystore AES-GCM. Access tokens are passed in memory to the Rust Google client. No app refresh-token database, imported cookies or password fields. Signing out locally does not revoke existing permissions at Google. Remove access in Google account settings to revoke grants. The Android system and Google libraries can retain their own data.
+
+App-private SQLite stores local activity, resume positions and library membership. These records and preferences are shared among identities on the same installation. Imported history and accessible titles may be sensitive. System app backup is disabled. The user-initiated JSON export is plaintext and excludes credentials, media files and local file entries. Protect it. Use only trusted backup and theme files. Shared YouTube URLs contain the item ID.
+
+Private mode pauses watch, search and candidate recording and disables live suggestions. Explicit saves, ratings, imports and authorized account actions still apply. Network hosts can observe requests, thumbnails may be cached and system media controls can show playback. Clear cache and local data separately. Deleting the library does not remove Google accounts, preferences or external exports. Android Clear storage resets the installation. Offline copies are private files. Deleting a copy leaves the original file intact.
+
+The merged manifest includes network, media service, wake lock, receiver and credential-library permissions. No broad storage permission is used. Document selection grants access to the chosen files. Debug builds allow debugging and should stay on trusted devices.
