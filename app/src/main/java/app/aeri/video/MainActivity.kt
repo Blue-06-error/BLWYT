@@ -100,8 +100,10 @@ class MainActivity:ComponentActivity(){
         if(::s.isInitialized)s.pip=on
     }
     override fun onStart(){
+        val returningFromInstaller=s.updates.installing
         super.onStart()
         s.sound.foreground=true
+        if(!returningFromInstaller&&!BuildConfig.DEBUG)s.updates.checkOnOpen()
     }
     override fun onStop(){
         s.sound.foreground=false
@@ -131,6 +133,8 @@ internal fun Studio.canFloat()=autoPip&&sound.item!=null&&sound.playing&&!sound.
     sound.pictureSize.height>0&&dialog.isEmpty()&&menu==null&&prompt.isEmpty()&&confirm.isEmpty()&&!updates.installing
 
 @Composable internal fun Root(s:Studio){
+    if(!s.pip&&!s.player&&!s.sound.playing&&s.menu==null&&s.dialog.isEmpty()&&s.prompt.isEmpty()&&s.confirm.isEmpty())
+        UpdatePopup(s.updates)
     val auto=s.canFloat()
     LaunchedEffect(auto,s.sound.pictureSize,s.pip){s.host.updatePip(auto&&!s.pip)}
     LaunchedEffect(s.sound.item,s.look.power,s.privateMode){

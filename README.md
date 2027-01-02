@@ -1,10 +1,10 @@
 # BLWYT for Android
 
-**[Download the 0.6.3 beta](https://github.com/Blue-06-error/BLWYT/releases/tag/v0.6.3-beta)** · [Website](https://blue-06-error.github.io/BLWYT/) · [Privacy policy](https://blue-06-error.github.io/BLWYT/privacy.html) · [Build from source](BUILD.md) · [Report an issue](https://github.com/Blue-06-error/BLWYT/issues)
+**[Download the 0.6.4 beta](https://github.com/Blue-06-error/BLWYT/releases/tag/v0.6.4-beta)** · [Website](https://blue-06-error.github.io/BLWYT/) · [Privacy policy](https://blue-06-error.github.io/BLWYT/privacy.html) · [Build from source](BUILD.md) · [Report an issue](https://github.com/Blue-06-error/BLWYT/issues)
 
 BLWYT is an independent Android video client built with Kotlin, Compose, Media3 and Rust. Browse public videos, choose an audio track, switch themes and build a local library. The tablet layout adapts to the width of the window.
 
-For Android 8 or later on ARM64, install **BLWYT-0.6.3-arm64.apk**. Install this APK over the previous signed beta. For future releases, use Settings → Check for updates. Swipe Home while a video plays to watch in picture-in-picture. Use guest mode to get started. Google sign-in is in production with read-only YouTube access. Google verification is incomplete and a 100-user authorization cap applies. Some videos, including some made for kids, may be unavailable.
+For Android 8 or later on ARM64, install **BLWYT-0.6.4-arm64.apk**. Install this APK over the previous signed beta. BLWYT checks for updates when you open the app. You can also use Settings → Check for updates. Swipe Home while a video plays to watch in picture-in-picture. Use guest mode to get started. Google sign-in is in production with read-only YouTube access. Google verification is incomplete and a 100-user authorization cap applies. Some videos, including some made for kids, may be unavailable.
 
 ## Playback
 
