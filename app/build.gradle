@@ -15,8 +15,8 @@ android {
         applicationId 'app.aeri.video'
         minSdk 26
         targetSdk 36
-        versionCode 14
-        versionName '0.6.4'
+        versionCode 15
+        versionName '0.6.5'
         buildConfigField "boolean", "YOUTUBE_WRITES", providers.gradleProperty("aeriYouTubeWrites").orElse("false").get().toBoolean().toString()
         ndk { abiFilters.addAll(abiList) }
         buildConfigField "String", "WEB_CLIENT_ID", '"'+webClient+'"'

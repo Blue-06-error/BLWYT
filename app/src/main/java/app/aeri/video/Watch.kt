@@ -32,7 +32,7 @@ import java.util.Locale
 private fun time(ms:Long)=if(ms>=3600000)String.format(Locale.US,"%d:%02d:%02d",ms/3600000,ms/60000%60,ms/1000%60)
     else String.format(Locale.US,"%d:%02d",ms/60000,ms/1000%60)
 
-@Composable private fun Transport(icon:Int,label:String,large:Boolean=false,enabled:Boolean=true,action:()->Unit){
+@Composable internal fun Transport(icon:Int,label:String,large:Boolean=false,enabled:Boolean=true,action:()->Unit){
     IconButton(onClick=action,enabled=enabled,modifier=Modifier.size(if(large)60.dp else 48.dp)
         .background(if(large)Color.Black.copy(alpha=.52f)else Color.Transparent,CircleShape)){
         Icon(androidx.compose.ui.res.painterResource(icon),label,Modifier.size(if(large)34.dp else 25.dp),
@@ -58,7 +58,7 @@ private fun time(ms:Long)=if(ms>=3600000)String.format(Locale.US,"%d:%02d:%02d",
         if(visible&&p.playing&&scrub<0&&s.dialog.isEmpty()){delay(3500);visible=false}
     }
     LaunchedEffect(item){
-        if(short)s.full=true
+        if(short&&!s.pip)s.full=true
     }
     val others=s.rows.filter{it.kind=="short"}
     Box((if(full)Modifier.fillMaxSize() else Modifier.fillMaxWidth().aspectRatio(if(short).85f else 16f/9f)).background(Color.Black).clipToBounds()){
@@ -107,7 +107,7 @@ private fun time(ms:Long)=if(ms>=3600000)String.format(Locale.US,"%d:%02d:%02d",
             if(visible&&!locked){
                 Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha=.65f),Color.Black.copy(alpha=.22f),Color.Black.copy(alpha=.72f)))))
                 Row(Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(horizontal=6.dp),verticalAlignment=Alignment.CenterVertically){
-                    Transport(R.drawable.control_collapse,if(full)"Exit full screen" else "Minimize"){if(s.full)s.full=false else s.player=false}
+                    Transport(R.drawable.control_collapse,"Minimize"){s.full=false;s.player=false}
                     Text(if(full)p.title else "",Modifier.weight(1f),color=Color.White,maxLines=1,overflow=TextOverflow.Ellipsis,style=MaterialTheme.typography.titleSmall)
                     if(full)Transport(R.drawable.control_lock,"Lock controls"){locked=true}
                     Transport(R.drawable.control_captions,"Captions"){s.dialog="Captions"}

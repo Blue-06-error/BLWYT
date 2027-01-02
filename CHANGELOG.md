@@ -1,5 +1,10 @@
 # Changes
 
+## 0.6.5 · Shorts and floating video
+
+- Open Shorts to watch looping clips. Swipe vertically to change clips, tap to pause, or tap the Shorts tab again to refresh.
+- Minimize a video with the down arrow and drag the floating player while browsing. Tap to expand, pause, or close it. Android picture-in-picture still works on Home.
+
 ## 0.6.4 · Automatic update checks
 
 - The signed app checks GitHub when it opens or returns from the background. A new release prompts you to update now or wait until the next open.
