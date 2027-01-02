@@ -152,26 +152,29 @@ internal fun Studio.canFloat()=autoPip&&sound.item!=null&&sound.playing&&!sound.
         if((s.player||s.pip)&&s.sound.item!=null){
             Watch(s)
         }else{
-            Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=4.dp),verticalAlignment=Alignment.CenterVertically){
+            val reels=s.mode=="shorts"
+            if(!reels)Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=4.dp),verticalAlignment=Alignment.CenterVertically){
                 if(s.stack.isNotEmpty())TextButton(onClick={s.back()}){Text("‹ Back")}
                 else Image(androidx.compose.ui.res.painterResource(R.drawable.icon),"BLWYT",Modifier.size(36.dp).clip(CircleShape))
                 Text(if(s.privateMode)"Private" else "BLWYT",Modifier.weight(1f).padding(start=8.dp),style=MaterialTheme.typography.titleLarge,maxLines=1)
                 TextButton(onClick={s.go("themes")}){Text("Themes")}
                 TextButton(onClick={s.go("settings")}){Text("Settings")}
             }
-            if(s.mode in listOf("curated","uploads","picks","musicHome","music","search","shorts","find","explore","home","channel")){
+            if(s.mode in listOf("curated","uploads","picks","musicHome","music","search","find","explore","home","channel")){
                 SearchBar(s)
             }
-            Box(Modifier.weight(1f)){
+            Box(Modifier.weight(1f).fillMaxWidth()){
                 key(s.route){
                     when(s.mode){
                         "library","settings","account","themes"->Preferences(s)
                         "find"->Suggestions(s)
+                        "shorts"->key(s.refreshCount){ShortsFeed(s)}
                         else->Browse(s)
                     }
                 }
+                if(!reels&&s.sound.item!=null&&!s.sound.audioOnly)FloatingVideo(s)
             }
-            if(s.sound.item!=null){
+            if(!reels&&s.sound.item!=null&&s.sound.audioOnly){
                 Surface(Modifier.fillMaxWidth().clickable{s.player=true},color=MaterialTheme.colorScheme.surfaceContainerHigh){
                     Row(Modifier.padding(horizontal=10.dp),verticalAlignment=Alignment.CenterVertically){
                         AsyncImage(s.sound.item?.optString("thumbnail"),null,Modifier.size(42.dp).clip(RoundedCornerShape(9.dp)),contentScale=ContentScale.Crop)

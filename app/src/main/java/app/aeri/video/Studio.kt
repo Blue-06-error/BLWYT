@@ -86,6 +86,7 @@ internal class Studio(val host:MainActivity){
     }
     suspend fun refreshLists(){val a=api.db("lists").getJSONArray("names");lists=List(a.length()){a.getString(it)}}
     fun go(next:String,vararg values:Pair<String,Any?>,root:Boolean=false){
+        if(next=="shorts"||mode=="shorts"&&!player)sound.end()
         if(root)stack.clear()else if(stack.size<60)stack.add(route)
         route=obj("mode" to next,*values)
         full=false;player=false;menu=null;dialog=""
@@ -136,7 +137,8 @@ internal class Studio(val host:MainActivity){
         api.db("pool","items" to JSONArray(fresh.asReversed()))
         return api.db("list","name" to "For you")
     }
-    fun home(){
+    fun home(keepVideo:Boolean=false){
+        if(mode=="shorts"&&!player&&!keepVideo)sound.end()
         stack.clear();route=homeRoute();player=false;full=false;menu=null;dialog=""
         load()
     }

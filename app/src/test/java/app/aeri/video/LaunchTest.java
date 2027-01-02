@@ -10,6 +10,13 @@ import static org.junit.Assert.*;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk=35,qualifiers="w1024dp-h768dp-land")
 public class LaunchTest {
+    @Test public void shortsPagination(){
+        assertFalse(ShortsFeedKt.nearShortsEnd(0,0));
+        assertFalse(ShortsFeedKt.nearShortsEnd(5,10));
+        assertTrue(ShortsFeedKt.nearShortsEnd(6,10));
+        assertTrue(ShortsFeedKt.nearShortsEnd(0,1));
+        assertFalse(ShortsFeedKt.nearShortsEnd(10,10));
+    }
     @Test public void automaticUpdateOffers() {
         try(var controller=Robolectric.buildActivity(MainActivity.class).create()){
             int[] calls={0};
@@ -186,6 +193,19 @@ public class LaunchTest {
             assertTrue(view.getVideoSurfaceView() instanceof android.view.TextureView);
             view.setPlayer(safe);
             view.setPlayer(null);
+            var shortItem=new org.json.JSONObject().put("kind","short").put("id","clip-one");
+            playback.setItem(shortItem);
+            playback.setPosition(4200L);
+            studio.setPlayer(false);
+            studio.setRoute(new org.json.JSONObject().put("mode","shorts"));
+            studio.setRows(java.util.List.of(shortItem,new org.json.JSONObject().put("kind","short").put("id","clip-two")));
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(200));
+            studio.setRoute(new org.json.JSONObject().put("mode","library"));
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(200));
+            assertSame(safe,playback.getPlayer());
+            assertEquals(4200L,playback.getPosition());
+            assertSame(shortItem,playback.getItem());
+            playback.setItem(null);
             assertTrue(NativeCore.request(activity.getFilesDir().getAbsolutePath(),"{\"op\":\"db\",\"action\":\"lists\"}","").contains("names"));
         }
     }
