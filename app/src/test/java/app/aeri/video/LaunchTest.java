@@ -10,6 +10,21 @@ import static org.junit.Assert.*;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk=35,qualifiers="w1024dp-h768dp-land")
 public class LaunchTest {
+    @Test public void updateSelection()throws Exception{
+        var releases=new org.json.JSONArray();
+        for(String version:new String[]{"0.6.10","0.6.9","0.7.0"}){
+            String tag="v"+version+"-beta", name="BLWYT-"+version+"-arm64.apk";
+            var asset=new org.json.JSONObject().put("name",name).put("size",1234)
+                .put("browser_download_url","https://github.com/Blue-06-error/BLWYT/releases/download/"+tag+"/"+name)
+                .put("digest","sha256:"+"a".repeat(64));
+            releases.put(new org.json.JSONObject().put("tag_name",tag).put("draft",version.equals("0.7.0"))
+                .put("assets",new org.json.JSONArray().put(asset)));
+        }
+        assertEquals("0.6.10",AppUpdatesKt.newestRelease(releases,"0.6.3").getVersion());
+        assertNull(AppUpdatesKt.newestRelease(releases,"0.6.10"));
+        releases.getJSONObject(0).getJSONArray("assets").getJSONObject(0).put("browser_download_url","https://example.org/bad.apk");
+        assertNull(AppUpdatesKt.newestRelease(releases,"0.6.9"));
+    }
     @Test public void recommendationPublishers()throws Exception {
         for(String name:new String[]{"NASA","BBC Earth","BBC Radio 1","BBC News हिन्दी","BBCArabic","CBeebies","The Story | BBC"}){
             assertFalse(ApiKt.allowedSuggestion(new org.json.JSONObject().put("author",name)));
@@ -51,6 +66,23 @@ public class LaunchTest {
             var field=MainActivity.class.getDeclaredField("s");
             field.setAccessible(true);
             Studio studio=(Studio)field.get(activity);
+            var playback=studio.getSound();
+            assertFalse(MainActivityKt.canFloat(studio));
+            playback.setItem(new org.json.JSONObject().put("kind","video").put("id","example"));
+            playback.setPlaying(true);
+            assertFalse(MainActivityKt.canFloat(studio));
+            playback.onVideoSizeChanged(new androidx.media3.common.VideoSize(1920,1080));
+            assertTrue(MainActivityKt.canFloat(studio));
+            playback.setAudioOnly(true);
+            assertFalse(MainActivityKt.canFloat(studio));
+            playback.setAudioOnly(false);
+            studio.setAutoPip(false);
+            assertFalse(MainActivityKt.canFloat(studio));
+            studio.setAutoPip(true);
+            playback.setPlaying(false);
+            assertFalse(MainActivityKt.canFloat(studio));
+            playback.setItem(null);
+            playback.onVideoSizeChanged(androidx.media3.common.VideoSize.UNKNOWN);
             assertEquals(1024,activity.getResources().getConfiguration().screenWidthDp);
             String diagnostic=PlaybackKt.diagnose("Stream lookup",new java.net.UnknownHostException("private-url"));
             assertTrue(diagnostic.contains("DNS"));

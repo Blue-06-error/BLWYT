@@ -1,5 +1,11 @@
 # Changes
 
+## 0.6.3 · Picture-in-picture and updates
+
+- Skip empty audio buffers in the equalizer to prevent a playback error on some devices.
+- Leave a playing video with the Android Home gesture to keep watching in a floating window. Disable this under Settings → Picture-in-picture on Home. Paused and audio-only playback do not open a window.
+- In Settings, select Check for updates. Signed GitHub builds can download a newer ARM64 release or beta, check the checksum, package, version and signing certificate, then open Android's installer. Android may ask you to allow installs from BLWYT. Debug builds only check availability.
+
 ## 0.6.2 · Video quality
 
 - Choose available resolutions in Playback → Quality. Automatic selection prefers up to 1080p for paired video and audio. Higher resolutions require a compatible stream and decoder.

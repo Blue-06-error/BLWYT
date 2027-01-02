@@ -20,6 +20,10 @@ import kotlinx.coroutines.*
 import org.json.*
 
 import android.os.Bundle
+import android.os.Build
+import android.app.PictureInPictureParams
+import android.util.Rational
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.speech.RecognizerIntent
 import androidx.activity.ComponentActivity
@@ -70,14 +74,38 @@ class MainActivity:ComponentActivity(){
         super.onConfigurationChanged(c)
         if(s.player&&!isInPictureInPictureMode)s.full=c.orientation==Configuration.ORIENTATION_LANDSCAPE
     }
-    override fun onPictureInPictureModeChanged(on:Boolean,c:Configuration){super.onPictureInPictureModeChanged(on,c);s.pip=on}
+    private fun supportsPip()=packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
+    private fun pipParams(auto:Boolean):PictureInPictureParams{
+        val size=s.sound.pictureSize
+        val ratio=if(size.width>0&&size.height>0)size.width*size.pixelWidthHeightRatio/size.height else 16f/9
+        val builder=PictureInPictureParams.Builder().setAspectRatio(Rational((ratio.coerceIn(.42f,2.38f)*1000).toInt(),1000))
+        if(Build.VERSION.SDK_INT>=31)builder.setAutoEnterEnabled(auto)
+        return builder.build()
+    }
+    internal fun updatePip(auto:Boolean){
+        if(Build.VERSION.SDK_INT>=31&&supportsPip())runCatching{setPictureInPictureParams(pipParams(auto))}
+    }
+    fun enterVideoPip(){
+        if(!supportsPip()||s.sound.audioOnly||!runCatching{enterPictureInPictureMode(pipParams(false))}.getOrDefault(false))
+            s.notify("Picture-in-picture unavailable. Check Android app permissions.")
+    }
+    override fun onUserLeaveHint(){
+        super.onUserLeaveHint()
+        // Also cover launchers that dispatch a leave hint instead of auto-entering PiP.
+        if(::s.isInitialized&&s.canFloat()&&!isInPictureInPictureMode&&!isFinishing&&supportsPip())
+            runCatching{enterPictureInPictureMode(pipParams(true))}
+    }
+    override fun onPictureInPictureModeChanged(on:Boolean,c:Configuration){
+        super.onPictureInPictureModeChanged(on,c)
+        if(::s.isInitialized)s.pip=on
+    }
     override fun onStart(){
         super.onStart()
         s.sound.foreground=true
     }
     override fun onStop(){
-        s.sound.foreground=isInPictureInPictureMode
-        if(!isInPictureInPictureMode&&!s.api.prefs.getBoolean("background",false))s.sound.player.pause()
+        s.sound.foreground=false
+        if(!s.api.prefs.getBoolean("background",false))s.sound.player.pause()
         super.onStop()
     }
     override fun onDestroy(){
@@ -99,7 +127,12 @@ class MainActivity:ComponentActivity(){
 @Composable internal fun Heading(name:String){
     Text(name,Modifier.padding(16.dp,10.dp),style=MaterialTheme.typography.titleLarge)
 }
+internal fun Studio.canFloat()=autoPip&&sound.item!=null&&sound.playing&&!sound.audioOnly&&
+    sound.pictureSize.height>0&&dialog.isEmpty()&&menu==null&&prompt.isEmpty()&&confirm.isEmpty()&&!updates.installing
+
 @Composable internal fun Root(s:Studio){
+    val auto=s.canFloat()
+    LaunchedEffect(auto,s.sound.pictureSize,s.pip){s.host.updatePip(auto&&!s.pip)}
     LaunchedEffect(s.sound.item,s.look.power,s.privateMode){
         s.look.image=s.sound.item?.optString("thumbnail").orEmpty()
         if(!s.privateMode)s.look.sample()
@@ -112,7 +145,7 @@ class MainActivity:ComponentActivity(){
     }
     val wide=s.full||s.pip
     Column(Modifier.fillMaxSize().then(if(wide)Modifier else Modifier.safeDrawingPadding()).imePadding()){
-        if(s.player&&s.sound.item!=null){
+        if((s.player||s.pip)&&s.sound.item!=null){
             Watch(s)
         }else{
             Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=4.dp),verticalAlignment=Alignment.CenterVertically){
