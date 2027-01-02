@@ -19,7 +19,6 @@ import coil.compose.AsyncImage
 import kotlinx.coroutines.*
 import org.json.*
 
-import android.app.PictureInPictureParams
 import android.media.AudioManager
 import androidx.compose.foundation.gestures.*
 import androidx.compose.ui.input.pointer.pointerInput
@@ -198,7 +197,7 @@ private fun time(ms:Long)=if(ms>=3600000)String.format(Locale.US,"%d:%02d:%02d",
         "Playback"->{
             if(p.safePlayer)Text("Compatibility playback · 720p target · Equalizer paused for this session")
             Chips(listOf("Speed","Quality","Captions","Audio","Equalizer","Lyrics","Queue").filterNot{p.safePlayer&&it=="Equalizer"}){s.dialog=it}
-            Line("Picture in picture"){s.dialog="";runCatching{s.host.enterPictureInPictureMode(PictureInPictureParams.Builder().build())}.onFailure{s.notify("Picture in picture unavailable")}}
+            Line("Picture in picture"){s.dialog="";s.host.enterVideoPip()}
             Toggle("Audio only",p.audioOnly){p.skipVideo(it)}
             Toggle("Repeat",p.repeat){p.repeat=it;p.player.repeatMode=if(it)Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF}
             Toggle("Autoplay related",p.autoplay){p.autoplay=it;s.api.prefs.edit().putBoolean("autoplay",it).apply()}

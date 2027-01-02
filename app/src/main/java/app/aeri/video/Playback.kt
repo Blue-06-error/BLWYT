@@ -25,9 +25,11 @@ private class Equalizer:BaseAudioProcessor(){
     }
     override fun queueInput(input:ByteBuffer){
         val n=input.remaining()
+        // Media3 may pass its shared empty buffer while draining the audio chain.
+        if(n==0)return
         val dst=replaceOutputBuffer(n)
         dst.put(input)
-        if(n>0)NativeCore.equalize(dst,n,inputAudioFormat.sampleRate,inputAudioFormat.channelCount,changes.getAndSet(null))
+        NativeCore.equalize(dst,n,inputAudioFormat.sampleRate,inputAudioFormat.channelCount,changes.getAndSet(null))
         dst.flip()
     }
 }
@@ -63,6 +65,8 @@ internal class Playback private constructor(val context:Context):Player.Listener
     var status by mutableStateOf("")
     var error by mutableStateOf("")
     var playing by mutableStateOf(false)
+    var pictureSize by mutableStateOf(androidx.media3.common.VideoSize.UNKNOWN)
+    override fun onVideoSizeChanged(videoSize:androidx.media3.common.VideoSize){pictureSize=videoSize}
     var position by mutableLongStateOf(0)
     var duration by mutableLongStateOf(0)
     var speed by mutableFloatStateOf(1f)
@@ -338,6 +342,7 @@ internal class Playback private constructor(val context:Context):Player.Listener
         scope.launch{runCatching{api.db("record",*args)}}
     }
     fun end(){
+        pictureSize=androidx.media3.common.VideoSize.UNKNOWN
         pending?.cancel();clock?.cancel();languageJob?.cancel();movie=null;originalLanguage=""
         record(true)
         item=null;player.stop();player.clearMediaItems()

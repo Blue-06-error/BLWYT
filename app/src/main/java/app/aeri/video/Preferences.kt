@@ -78,6 +78,7 @@ import coil.imageLoader
             "themes"->ThemePicker(s)
             else->{
                 Heading("Settings")
+                UpdateRow(s.updates)
                 Line("Google account",s.accounts.active.ifEmpty{"Guest"}){s.go("account")}
                 Line("Appearance",s.look.preset().optString("name")){s.go("themes")}
                 Toggle("Private • pause search and watch history",s.privateMode){s.privateMode=it;s.api.privateMode=it}
@@ -86,6 +87,10 @@ import coil.imageLoader
                 Toggle("Show Shorts",s.shorts){s.shorts=it;prefs.edit().putBoolean("shorts",it).apply()}
                 var background by remember{mutableStateOf(prefs.getBoolean("background",false))}
                 Toggle("Background playback",background){background=it;prefs.edit().putBoolean("background",it).apply()}
+                Toggle("Picture-in-picture on Home",s.autoPip){
+                    s.autoPip=it
+                    prefs.edit().putBoolean("autoPip",it).apply()
+                }
                 Heading("SponsorBlock")
                 Text("Choosing categories sends video ID prefixes to SponsorBlock for skip times.",Modifier.padding(horizontal=16.dp))
                 var cats by remember{mutableStateOf(prefs.getStringSet("segments",emptySet()).orEmpty())}

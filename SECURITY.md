@@ -1,5 +1,7 @@
 # Security and privacy
 
+From 0.6.3, Check for updates contacts GitHub on request. The signed GitHub build uses Android's package installer with user confirmation. It verifies the APK digest from GitHub, package identity, newer version and matching signing certificate. No Google account credentials are sent to GitHub. Updates include beta releases. The downloaded APK is held in the app cache.
+
 The 0.4.1 local build uses a public OAuth identifier and a Google test audience. No Web client secret is required. Only YouTube read access was declared. Write controls are hidden and authorization for writes is disabled. The Google account holder must still consent on the device. Protect the debug key and keep the APK private.
 
 In 0.4 the user may select an account with Android's system chooser or use Credential Manager with a configured public Web client ID. Both paths request YouTube consent from Google Play services. A successful YouTube profile request is required before persisting the new selection. A public OAuth client ID is an identifier and is stored in preferences. Use only your own registered project. The local Google-setup.html guide contains no credential fields. Switching to guest clears the selected identity and asks Credential Manager to clear provider state. Removing an identity also removes it from the encrypted list.

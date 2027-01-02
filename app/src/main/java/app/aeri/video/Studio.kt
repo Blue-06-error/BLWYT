@@ -49,6 +49,8 @@ internal class Studio(val host:MainActivity){
     var full by mutableStateOf(false)
     var player by mutableStateOf(false)
     var pip by mutableStateOf(false)
+    var autoPip by mutableStateOf(api.prefs.getBoolean("autoPip",true))
+    val updates=AppUpdates(host)
     var menu by mutableStateOf<JSONObject?>(null)
     var dialog by mutableStateOf("")
     var prompt by mutableStateOf("")
