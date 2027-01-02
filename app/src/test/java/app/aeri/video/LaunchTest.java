@@ -10,6 +10,35 @@ import static org.junit.Assert.*;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk=35,qualifiers="w1024dp-h768dp-land")
 public class LaunchTest {
+    @Test public void automaticUpdateOffers() {
+        try(var controller=Robolectric.buildActivity(MainActivity.class).create()){
+            int[] calls={0};
+            var updates=new AppUpdates(controller.get(), continuation -> {
+                int attempt=++calls[0];
+                if(attempt==3)return null;
+                if(attempt==4)throw new IllegalStateException("offline");
+                return new Update("0.6.5","https://example.org/test",1234,"a".repeat(64));
+            });
+            updates.checkOnOpen();
+            assertTrue(updates.getPromptVisible());
+            updates.dismissPrompt();
+            assertFalse(updates.getPromptVisible());
+            assertNotNull(updates.getCandidate());
+            updates.checkOnOpen();
+            assertEquals(2,calls[0]);
+            assertTrue(updates.getPromptVisible());
+            assertFalse(updates.getInstalling());
+            updates.checkOnOpen();
+            assertFalse(updates.getPromptVisible());
+            assertNull(updates.getCandidate());
+            updates.checkOnOpen();
+            assertFalse(updates.getPromptVisible());
+            assertFalse(updates.getBusy());
+            updates.runUpdate(false);
+            assertNotNull(updates.getCandidate());
+            assertFalse(updates.getPromptVisible());
+        }
+    }
     @Test public void updateSelection()throws Exception{
         var releases=new org.json.JSONArray();
         for(String version:new String[]{"0.6.10","0.6.9","0.7.0"}){

@@ -8,6 +8,9 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
@@ -73,7 +76,13 @@ private fun <T> readHttps(address:String,block:(java.io.InputStream)->T):T{
 }
 
 @Suppress("DEPRECATION")
-internal class AppUpdates(private val host:MainActivity){
+internal class AppUpdates(private val host:MainActivity,private val lookup:suspend ()->Update?={
+    withContext(Dispatchers.IO){
+        readHttps("https://api.github.com/repos/$repo/releases?per_page=20"){
+            newestRelease(JSONArray(it.bufferedReader().readText()),BuildConfig.VERSION_NAME)
+        }
+    }
+}){
     var installing by mutableStateOf(false)
         private set
     var busy by mutableStateOf(false)
@@ -124,24 +133,30 @@ internal class AppUpdates(private val host:MainActivity){
             return apk
         }finally{file.delete()}
     }
-    fun runUpdate(){
+    var promptVisible by mutableStateOf(false)
+        private set
+    fun dismissPrompt(){promptVisible=false}
+    fun checkOnOpen(){
         if(busy||installing)return
-        val update=candidate
+        runUpdate(automatic=true)
+    }
+    fun runUpdate(automatic:Boolean=false){
+        if(busy||installing)return
+        // A previous check may have left an offer in Settings. Only a tap can install it.
+        val update=if(automatic)null else candidate
+        dismissPrompt()
         busy=true
         host.lifecycleScope.launch{
             try{
                 if(update==null){
                     status="Checking GitHub…"
-                    candidate=withContext(Dispatchers.IO){
-                        readHttps("https://api.github.com/repos/$repo/releases?per_page=20"){
-                            newestRelease(JSONArray(it.bufferedReader().readText()),BuildConfig.VERSION_NAME)
-                        }
-                    }
+                    candidate=lookup()
                     status=when{
                         candidate==null->"Up to date · "+BuildConfig.VERSION_NAME
                         BuildConfig.DEBUG->"Debug build · GitHub updates require the signed release"
                         else->"Tap to download and install the signed update"
                     }
+                    promptVisible=automatic&&candidate!=null
                 }else if(!BuildConfig.DEBUG){
                     if(!host.packageManager.canRequestPackageInstalls()){
                         installing=true
@@ -161,9 +176,22 @@ internal class AppUpdates(private val host:MainActivity){
                 installing=false
                 candidate=null
                 status=if(e is IllegalStateException)e.message?:"Update failed" else "Cannot update. Check your connection and try again."
+                if(update!=null)android.widget.Toast.makeText(host,status,android.widget.Toast.LENGTH_LONG).show()
             }finally{busy=false}
         }
     }
+}
+
+@Composable internal fun UpdatePopup(updates:AppUpdates){
+    val next=updates.candidate?:return
+    if(!updates.promptVisible)return
+    AlertDialog(
+        onDismissRequest=updates::dismissPrompt,
+        title={Text("BLWYT ${next.version} is available")},
+        text={Text("You’re using ${BuildConfig.VERSION_NAME}. Download and verify the new version? Android will ask you to confirm installation.")},
+        confirmButton={TextButton(onClick={updates.runUpdate()}){Text("Update now")}},
+        dismissButton={TextButton(onClick=updates::dismissPrompt){Text("Later")}}
+    )
 }
 
 @Composable internal fun UpdateRow(updates:AppUpdates){

@@ -1,5 +1,10 @@
 # Changes
 
+## 0.6.4 · Automatic update checks
+
+- The signed app checks GitHub when it opens or returns from the background. A new release prompts you to update now or wait until the next open.
+- The popup waits until you leave the player and playback stops. You can still use Settings → Check for updates.
+
 ## 0.6.3 · Picture-in-picture and updates
 
 - Skip empty audio buffers in the equalizer to prevent a playback error on some devices.
